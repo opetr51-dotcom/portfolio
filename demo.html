@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Атлет 360 — Живое ДЕМО бегового дневника | Павел Перов</title>
+  <meta name="description" content="Интерактивное демо бегового дневника Атлет 360: реальные пробежки за ноябрь–декабрь 2026 года, матрица сплитов, индекс EF и песочница с ручным вводом сплитов." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:ital,wght@0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.tailwind = window.tailwind || {};
+    window.tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Montserrat', 'system-ui', 'sans-serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            fa: {
+              blue: '#0A268E',
+              blueDark: '#071B66',
+              lime: '#C8F900',
+              limeHover: '#B4E000',
+              ink: '#0B1226',
+              muted: '#475569',
+              surface: '#F4F6FA',
+              border: '#D8E1EE',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #EDF1F7;
+      color: #0B1226;
+      overflow-x: hidden;
+      background-image:
+        linear-gradient(rgba(10, 38, 142, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(10, 38, 142, 0.035) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .font-heading {
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-style: italic;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+    }
+    .slash-mark {
+      display: inline-flex;
+      gap: 4px;
+      margin-right: 10px;
+      vertical-align: middle;
+      transform: translateY(-2px);
+    }
+    .slash-mark span {
+      display: inline-block;
+      width: 6px;
+      height: 18px;
+      background-color: #C8F900;
+      transform: skewX(-18deg);
+    }
+    .btn-lime {
+      background-color: #C8F900;
+      color: #0B1226;
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-radius: 4px;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .btn-lime:hover {
+      background-color: #B4E000;
+      transform: translateY(-1px);
+    }
+    .btn-blue {
+      background-color: #0A268E;
+      color: #FFFFFF;
+      font-family: 'Montserrat', system-ui, sans-serif;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-radius: 4px;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+    .btn-blue:hover {
+      background-color: #071B66;
+      transform: translateY(-1px);
+    }
+    .panel-light {
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid #D8E1EE;
+      box-shadow: 0 10px 26px -14px rgba(10, 38, 142, 0.14);
+    }
+    .tilt-card {
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .tilt-card:hover {
+      box-shadow: 0 16px 30px -14px rgba(10, 38, 142, 0.22), 0 0 0 1px rgba(10, 38, 142, 0.18);
+    }
+    @media (hover: none), (prefers-reduced-motion: reduce) {
+      .tilt-card:hover { transform: none !important; }
+    }
+    .blue-cell-badge {
+      background-color: #EFF6FF;
+      border: 1px solid #93C5FD;
+      color: #0A268E;
+    }
+    .blue-input {
+      background-color: #EFF6FF;
+      border: 1px solid #93C5FD;
+      color: #0A268E;
+      border-radius: 4px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .blue-input:focus {
+      outline: none;
+      border-color: #0A268E;
+      box-shadow: 0 0 0 2px rgba(10, 38, 142, 0.18);
+    }
+    .blue-input::placeholder {
+      color: #64748B;
+      opacity: 0.7;
+    }
+    .mode-btn-active {
+      background-color: #0A268E !important;
+      color: #FFFFFF !important;
+      border-color: #0A268E !important;
+      box-shadow: 0 6px 18px -6px rgba(10, 38, 142, 0.45);
+    }
+    .month-btn-active {
+      background-color: #C8F900 !important;
+      color: #0B1226 !important;
+      border-color: #A3D900 !important;
+      font-weight: 800 !important;
+    }
+    /* Подсветка сплитов в светлой спортивной теме */
+    .split-fast {
+      background-color: #DCFCE7;
+      color: #166534;
+      font-weight: 700;
+    }
+    .split-mid {
+      background-color: #E0F2FE;
+      color: #075985;
+      font-weight: 600;
+    }
+    .split-slow {
+      background-color: #FFEDD5;
+      color: #9A3412;
+      font-weight: 600;
+    }
+    .split-best {
+      background-color: #C8F900 !important;
+      color: #0B1226 !important;
+      font-weight: 900 !important;
+      box-shadow: inset 0 0 0 2px #0A268E;
+    }
+    .custom-scroll::-webkit-scrollbar { height: 7px; width: 7px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #E6ECF5; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #0A268E; }
+    .fade-in {
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-[#C8F900] selection:text-[#0B1226] relative">
+
+  <!-- Живой фоновый Canvas (как в sport-fa-v3.html: синие узлы, линии и лаймовые акценты) -->
+  <canvas id="bg-network-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-90" aria-hidden="true"></canvas>
+
+  <!-- 1. Верхняя тонкая полоса #0A268E -->
+  <div class="relative z-10 bg-[#0A268E] text-white text-xs sm:text-[13px] py-2 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <a href="sport.html" class="font-semibold hover:text-[#C8F900] transition-colors">
+        ← Вернуться на страницу «Спорт / Атлет 360»
+      </a>
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="hidden sm:inline font-semibold hover:text-[#C8F900] transition-colors">Основное портфолио</a>
+        <span class="hidden sm:inline text-white/30">•</span>
+        <a href="https://t.me/atlet360_pro" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#C8F900] hover:underline">
+          Telegram: @atlet360_pro
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Светлая фиксированная шапка -->
+  <header class="sticky top-0 z-40 bg-[#F3F6FA]/92 backdrop-blur-md border-b border-[#D8E1EE]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 group" title="Атлет 360 — Павел Перов">
+        <span class="inline-flex gap-1 items-center shrink-0" aria-hidden="true">
+          <span class="w-2 h-7 bg-[#C8F900] -skew-x-12 inline-block"></span>
+          <span class="w-2 h-7 bg-[#C8F900] -skew-x-12 inline-block"></span>
+        </span>
+        <div class="leading-none">
+          <div class="font-heading text-lg sm:text-xl text-[#0A268E] leading-none">АТЛЕТ 360</div>
+          <div class="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-[#475569] mt-1">P.P. · Живое ДЕМО</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-5 text-sm font-semibold text-[#0B1226]">
+        <a href="index.html" class="hover:text-[#0A268E] transition-colors text-[#475569]">← Портфолио</a>
+        <a href="sport.html" class="hover:text-[#0A268E] transition-colors">← Раздел «Спорт»</a>
+        <span class="text-[#CBD5E1]">|</span>
+        <span class="text-[#0A268E] font-bold">Демо бегового дневника</span>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="https://t.me/atlet360_pro" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2.5 btn-lime text-xs">
+          <span>Telegram @atlet360_pro →</span>
+        </a>
+        <button id="mobile-menu-btn" type="button" class="md:hidden p-2 rounded border border-[#D8E1EE] text-[#0B1226] hover:bg-white" aria-label="Меню">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-[#D8E1EE] bg-[#F8FAFC] px-4 py-3 space-y-2 text-sm font-semibold">
+      <a href="index.html" class="block py-2 px-3 rounded bg-white border border-[#D8E1EE] text-[#475569]">← Основное портфолио</a>
+      <a href="sport.html" class="block py-2 px-3 rounded bg-[#0A268E] text-white">← Раздел «Спорт / Атлет 360»</a>
+    </div>
+  </header>
+
+  <!-- Toast уведомление -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-[#0A268E] text-white border-l-4 border-l-[#C8F900] rounded px-4 py-3 shadow-2xl text-sm font-medium"></div>
+
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+
+    <!-- КРАТКАЯ ИНСТРУКЦИЯ В САМОМ НАЧАЛЕ -->
+    <section class="panel-light rounded-md p-5 sm:p-6 border-l-8 border-l-[#C8F900]">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+        <div class="space-y-2 max-w-3xl">
+          <div class="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#0A268E] font-bold">
+            <span class="w-2 h-2 bg-[#C8F900] inline-block"></span>
+            <span>Как пользоваться этой страницей</span>
+          </div>
+          <h1 class="font-heading text-2xl sm:text-3xl text-[#0B1226] leading-tight">
+            <span class="slash-mark" aria-hidden="true"><span></span><span></span></span>
+            ЖИВОЕ ДЕМО БЕГОВОГО ДНЕВНИКА
+          </h1>
+          <p class="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            Выберите режим: <strong class="text-[#0B1226]">«Мои реальные данные»</strong> — реальные пробежки за <strong class="text-[#0B1226]">ноябрь и декабрь 2026</strong> из рабочей Excel-таблицы. <strong class="text-[#0B1226]">«Попробовать свои цифры»</strong> — чистый лист: введите до <strong class="text-[#0B1226]">3 своих тренировок</strong> в <span class="inline-block px-1.5 py-0.5 rounded blue-cell-badge font-mono text-[11px] font-bold">синие поля</span>, выберите число километров для сплитов (от 1 до 20 км) и при желании заполните свой реальный темп на каждом км. Всё считается только по тому, что вы ввели.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap sm:flex-nowrap gap-2.5 shrink-0">
+          <button id="modeRealBtn" type="button" onclick="setMode('real')" class="mode-btn-active flex-1 sm:flex-none px-4 py-3 rounded border border-[#CBD5E1] bg-white text-[#0B1226] font-display font-extrabold text-xs uppercase tracking-wide transition-all whitespace-nowrap">
+            Мои реальные данные
+          </button>
+          <button id="modeSandboxBtn" type="button" onclick="setMode('sandbox')" class="flex-1 sm:flex-none px-4 py-3 rounded border border-[#CBD5E1] bg-white text-[#0B1226] hover:border-[#0A268E] font-display font-extrabold text-xs uppercase tracking-wide transition-all whitespace-nowrap">
+            Попробовать свои цифры
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ФОРМА ВВОДА (видна в режиме «Попробовать свои цифры») -->
+    <section id="sandboxPanel" class="hidden panel-light rounded-md p-5 sm:p-6 border-2 border-[#0A268E] fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-[#0A268E] font-bold">Личный тест · только ваши реальные цифры</span>
+          <h2 class="font-heading text-xl text-[#0B1226] mt-0.5">Введите свою тренировку в синие поля</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="sandboxLimitBadge" class="px-3 py-1.5 rounded bg-[#EFF6FF] border border-[#93C5FD] text-xs font-mono font-bold text-[#0A268E]">
+            0 / 3 тренировок
+          </span>
+          <button type="button" onclick="clearSandbox()" class="px-3.5 py-1.5 rounded bg-white hover:bg-red-50 border border-red-300 text-xs font-bold text-red-700 transition">
+            Очистить
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 отдельные карточки для добавленных тренировок -->
+      <div id="sandboxSlotsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+
+      <form id="addRunForm" onsubmit="handleAddRun(event)" class="space-y-4 pt-3 border-t border-[#D8E1EE]">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-[#475569] mb-1">Дата</label>
+            <input id="inpDate" type="date" value="2026-12-23" required class="w-full px-3 py-2.5 blue-input text-sm font-mono font-medium" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#475569] mb-1">Тип бега</label>
+            <select id="inpType" class="w-full px-3 py-2.5 blue-input text-sm font-medium">
+              <option value="Бег">Бег</option>
+              <option value="Длительная">Длительная</option>
+              <option value="Восстановительная">Восстановительная</option>
+              <option value="Темповая">Темповая</option>
+              <option value="Интервалы">Интервалы</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#475569] mb-1">Дистанция (км)</label>
+            <input id="inpDist" type="number" step="0.01" min="0.5" max="42.2" value="" placeholder="например, 5.00" required class="w-full px-3 py-2.5 blue-input text-sm font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#475569] mb-1">Время (мм:сс)</label>
+            <input id="inpTime" type="text" value="" placeholder="мм:сс (32:30)" pattern="^\d{1,3}:[0-5]\d$" required class="w-full px-3 py-2.5 blue-input text-sm font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#475569] mb-1">Ср. пульс (уд/мин)</label>
+            <input id="inpHr" type="number" min="80" max="210" value="" placeholder="например, 130" required class="w-full px-3 py-2.5 blue-input text-sm font-mono font-bold" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#475569] mb-1">Условия (код 0/1/2)</label>
+            <select id="inpCond" class="w-full px-3 py-2.5 blue-input text-sm font-medium">
+              <option value="0">0 — сухо (+0%)</option>
+              <option value="1">1 — снег/мороз (+4%)</option>
+              <option value="2">2 — гололёд/ветер (+8%)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Компактный блок ручного ввода сплитов по километрам -->
+        <div class="rounded bg-[#E6ECF5]/70 border border-[#D8E1EE] p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-[#0B1226]">Покилометровые сплиты (необязательно — ввод вручную)</div>
+              <p class="text-[11px] text-[#475569] mt-0.5">
+                Выберите число километров — появятся поля формата <span class="font-mono font-bold text-[#0A268E]">м:сс</span>. Если оставить пустыми, график сплитов и дрейф останутся пустыми (без выдуманных цифр).
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label for="inpSplitsCount" class="text-[11px] font-mono font-bold text-[#475569] whitespace-nowrap">Километров:</label>
+              <select id="inpSplitsCount" onchange="renderSplitInputs()" class="px-3 py-2 blue-input text-xs sm:text-sm font-mono font-bold cursor-pointer">
+                <option value="0">Без сплитов</option>
+                <option value="1">1 км</option>
+                <option value="2">2 км</option>
+                <option value="3">3 км</option>
+                <option value="4">4 км</option>
+                <option value="5" selected>5 км</option>
+                <option value="6">6 км</option>
+                <option value="7">7 км</option>
+                <option value="8">8 км</option>
+                <option value="9">9 км</option>
+                <option value="10">10 км</option>
+                <option value="12">12 км</option>
+                <option value="15">15 км</option>
+                <option value="20">20 км</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="splitInputsGrid" class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-10 gap-2"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+          <span id="sandboxHint" class="text-xs text-[#475569]">
+            В демо можно добавить до 3 тренировок. Средний темп, скорость, дрейф и EF считаются автоматически по вашим данным.
+          </span>
+          <button id="addRunBtn" type="submit" class="px-6 py-3 btn-lime text-xs disabled:opacity-50 disabled:cursor-not-allowed">
+            + Добавить тренировку →
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ПАНЕЛЬ ВЫБОРА ПЕРИОДА -->
+    <section class="panel-light rounded-md p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#0A268E]">Период анализа</div>
+        <div id="periodSubtitle" class="text-sm font-bold text-[#0B1226] mt-0.5">Реальный дневник · 31 пробежка (Ноябрь–Декабрь 2026)</div>
+      </div>
+      <div id="monthFilterGroup" class="flex flex-wrap gap-2">
+        <button data-month="Дек 2026" type="button" onclick="selectMonth('Дек 2026')" class="month-btn month-btn-active px-4 py-2 rounded border border-[#CBD5E1] bg-white text-[#0B1226] text-xs sm:text-sm font-semibold transition">
+          Дек 2026
+        </button>
+        <button data-month="Ноя 2026" type="button" onclick="selectMonth('Ноя 2026')" class="month-btn px-4 py-2 rounded border border-[#CBD5E1] bg-white text-[#0B1226] hover:border-[#0A268E] text-xs sm:text-sm font-semibold transition">
+          Ноя 2026
+        </button>
+        <button data-month="ALL" type="button" onclick="selectMonth('ALL')" class="month-btn px-4 py-2 rounded border border-[#CBD5E1] bg-white text-[#0B1226] hover:border-[#0A268E] text-xs sm:text-sm font-semibold transition">
+          Все (<span id="allCountBadge">31</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- 6 КАРТОЧЕК KPI -->
+    <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+      <div class="tilt-card panel-light rounded-md p-4 border-l-4 border-l-[#0B1226]">
+        <div class="text-[11px] font-mono font-bold uppercase text-[#475569]">Пробежек</div>
+        <div id="kpiRuns" class="text-2xl sm:text-3xl font-bold text-[#0B1226] font-mono mt-1">0</div>
+        <div id="kpiPeriodLabel" class="text-[11px] text-[#64748B] mt-1">Дек 2026</div>
+      </div>
+      <div class="tilt-card panel-light rounded-md p-4 border-l-4 border-l-[#0A268E]">
+        <div class="text-[11px] font-mono font-bold uppercase text-[#475569]">Дистанция</div>
+        <div id="kpiDistance" class="text-2xl sm:text-3xl font-bold text-[#0A268E] font-mono mt-1">0,00</div>
+        <div class="text-[11px] text-[#64748B] mt-1">км суммарно</div>
+      </div>
+      <div class="tilt-card panel-light rounded-md p-4 border-l-4 border-l-emerald-600">
+        <div class="text-[11px] font-mono font-bold uppercase text-[#475569]">Ср. темп</div>
+        <div id="kpiPace" class="text-2xl sm:text-3xl font-bold text-emerald-700 font-mono mt-1">0:00</div>
+        <div class="text-[11px] text-[#64748B] mt-1">мин/км</div>
+      </div>
+      <div class="tilt-card panel-light rounded-md p-4 border-l-4 border-l-sky-600">
+        <div class="text-[11px] font-mono font-bold uppercase text-[#475569]">Ср. скорость</div>
+        <div id="kpiSpeed" class="text-2xl sm:text-3xl font-bold text-sky-700 font-mono mt-1">0,00</div>
+        <div class="text-[11px] text-[#64748B] mt-1">км/ч</div>
+      </div>
+      <div class="tilt-card panel-light rounded-md p-4 border-l-4 border-l-rose-600">
+        <div class="text-[11px] font-mono font-bold uppercase text-[#475569]">Ср. пульс</div>
+        <div id="kpiHr" class="text-2xl sm:text-3xl font-bold text-rose-700 font-mono mt-1">0</div>
+        <div class="text-[11px] text-[#64748B] mt-1">уд/мин</div>
+      </div>
+      <div class="tilt-card panel-light rounded-md p-4 border-l-4 border-l-[#C8F900]">
+        <div class="text-[11px] font-mono font-bold uppercase text-[#0A268E]">Индекс EF</div>
+        <div id="kpiEf" class="text-2xl sm:text-3xl font-bold text-[#0A268E] font-mono mt-1">0,00</div>
+        <div class="text-[11px] text-[#64748B] mt-1">норм. по условиям</div>
+      </div>
+    </section>
+
+    <!-- 2D SVG ГРАФИКИ -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="panel-light rounded-md p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-heading text-base sm:text-lg text-[#0B1226]">Средний темп по датам</h2>
+            <p class="text-xs text-[#475569]">Чем ниже точка — тем быстрее темп (мин/км)</p>
+          </div>
+          <span class="w-3 h-3 rounded-sm bg-[#0A268E] shrink-0"></span>
+        </div>
+        <div id="paceChartWrap" class="w-full overflow-x-auto custom-scroll"></div>
+      </div>
+
+      <div class="panel-light rounded-md p-5">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="font-heading text-base sm:text-lg text-[#0B1226]">Профиль темпа по километрам</h2>
+            <p class="text-xs text-[#475569]">Строится только по реально введённым сплитам</p>
+          </div>
+          <span class="w-3 h-3 rounded-sm bg-[#C8F900] border border-[#0A268E] shrink-0"></span>
+        </div>
+        <div id="splitsChartWrap" class="w-full overflow-x-auto custom-scroll"></div>
+      </div>
+    </section>
+
+    <!-- МАТРИЦА ТЕМПА ПО КИЛОМЕТРАМ -->
+    <section class="panel-light rounded-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#D8E1EE] bg-[#0A268E] text-white flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <h2 class="font-heading text-base sm:text-lg text-white">Матрица покилометровых сплитов</h2>
+          <p class="text-xs text-white/80">Самый быстрый 1 км и лучший средний темп периода выделены лаймом</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2">
+            <label for="matrixKmLimit" class="text-[11px] font-mono text-white/90 whitespace-nowrap">Строк км:</label>
+            <select id="matrixKmLimit" onchange="renderAll()" class="px-3 py-1.5 rounded bg-white text-[#0A268E] text-xs font-mono font-bold cursor-pointer focus:outline-none">
+              <option value="5">До 5 км</option>
+              <option value="7">До 7 км</option>
+              <option value="10">До 10 км</option>
+              <option value="ALL" selected>Все км</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+            <span class="px-2 py-0.5 rounded bg-[#C8F900] text-[#0B1226]">★ Лучший</span>
+            <span class="px-2 py-0.5 rounded split-fast">&lt; 6:30</span>
+            <span class="px-2 py-0.5 rounded split-mid">6:30–7:30</span>
+            <span class="px-2 py-0.5 rounded split-slow">&gt; 7:30</span>
+          </div>
+        </div>
+      </div>
+      <div class="overflow-x-auto custom-scroll bg-white">
+        <table id="matrixTable" class="w-full text-xs sm:text-sm text-center border-collapse"></table>
+      </div>
+    </section>
+
+    <!-- ЖУРНАЛ ПРОБЕЖЕК -->
+    <section class="panel-light rounded-md overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#D8E1EE] bg-[#0A268E] text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-heading text-base sm:text-lg text-white">Журнал тренировок</h2>
+          <p class="text-xs text-white/80">Коды условий: 0 — сухо (+0%), 1 — снег/мороз (+4%), 2 — гололёд/ветер (+8%)</p>
+        </div>
+        <span id="journalCountBadge" class="px-3 py-1 rounded bg-[#C8F900] text-[#0B1226] text-xs font-mono font-bold">0 зап.</span>
+      </div>
+      <div class="overflow-x-auto custom-scroll bg-white">
+        <table class="w-full text-xs sm:text-sm text-left border-collapse min-w-[820px]">
+          <thead class="bg-[#F4F6FA] text-[#475569] uppercase text-[11px] font-mono border-b border-[#D8E1EE]">
+            <tr>
+              <th class="px-4 py-3 font-bold">Дата</th>
+              <th class="px-3 py-3 font-bold">Тип</th>
+              <th class="px-3 py-3 font-bold text-right">Дист., км</th>
+              <th class="px-3 py-3 font-bold text-center">Время</th>
+              <th class="px-3 py-3 font-bold text-center">Темп</th>
+              <th class="px-3 py-3 font-bold text-center">Пульс</th>
+              <th class="px-3 py-3 font-bold text-center">Каденс</th>
+              <th class="px-3 py-3 font-bold text-center">Усл.</th>
+              <th class="px-3 py-3 font-bold text-right">EF баз.</th>
+              <th class="px-3 py-3 font-bold text-right text-[#0A268E]">EF норм.</th>
+              <th class="px-4 py-3 font-bold">Заметка</th>
+            </tr>
+          </thead>
+          <tbody id="journalTableBody" class="divide-y divide-[#E2E8F0]"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ПОДВАЛ на плотном синем фоне #0A268E -->
+  <footer class="relative z-10 bg-[#0A268E] text-white py-10 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex gap-1" aria-hidden="true">
+            <span class="w-2 h-6 bg-[#C8F900] -skew-x-12 inline-block"></span>
+            <span class="w-2 h-6 bg-[#C8F900] -skew-x-12 inline-block"></span>
+          </span>
+          <span class="font-heading text-xl text-white">АТЛЕТ 360</span>
+        </div>
+        <p class="text-xs sm:text-sm text-white/80">
+          Павел Перов (PaPer) — полные Excel-трекеры (Бег, Воркаут, Силовые) и PDF-инструкции.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-5 text-xs sm:text-sm font-semibold">
+        <a href="index.html" class="hover:text-[#C8F900] transition-colors">← Портфолио</a>
+        <a href="sport.html" class="hover:text-[#C8F900] transition-colors">← Раздел «Спорт»</a>
+        <a href="https://t.me/atlet360_pro" target="_blank" rel="noopener noreferrer" class="px-4 py-2 btn-lime text-xs">
+          https://t.me/atlet360_pro →
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const REAL_RUNS = [
+      { date: "2026-11-04", dateLabel: "04.11.2026", month: "Ноя 2026", type: "Длительная", distance: 12.01, timeSec: 5032, hr: 129, hrMax: 144, cadence: 143, cond: 0, splits: [407, 429, 422, 432, 434, 430, 429, 408, 419, 422, 393, 402], note: "Утро" },
+      { date: "2026-11-07", dateLabel: "07.11.2026", month: "Ноя 2026", type: "Восстановительная", distance: 1.01, timeSec: 335, hr: 130, hrMax: 142, cadence: 166, cond: 0, splits: [330], note: "Утро" },
+      { date: "2026-11-07", dateLabel: "07.11.2026", month: "Ноя 2026", type: "Бег", distance: 3.01, timeSec: 1208, hr: 130, hrMax: 142, cadence: 150, cond: 0, splits: [400, 406, 398], note: "Утро" },
+      { date: "2026-11-08", dateLabel: "08.11.2026", month: "Ноя 2026", type: "Бег", distance: 5.04, timeSec: 2066, hr: 118, hrMax: 137, cadence: 149, cond: 0, splits: [378, 395, 385, 447, 452], note: "Вечер" },
+      { date: "2026-11-11", dateLabel: "11.11.2026", month: "Ноя 2026", type: "Длительная", distance: 9.02, timeSec: 3883, hr: 131, hrMax: 145, cadence: 146, cond: 0, splits: [421, 434, 413, 433, 433, 432, 424, 436, 446], note: "Утро" },
+      { date: "2026-11-14", dateLabel: "14.11.2026", month: "Ноя 2026", type: "Бег", distance: 4.53, timeSec: 2020, hr: 125, hrMax: 142, cadence: 145, cond: 0, splits: [428, 463, 452, 451], note: "Утро" },
+      { date: "2026-11-15", dateLabel: "15.11.2026", month: "Ноя 2026", type: "Длительная", distance: 9.39, timeSec: 3786, hr: 131, hrMax: 145, cadence: 149, cond: 0, splits: [386, 399, 412, 400, 411, 415, 401, 398, 405], note: "Утро" },
+      { date: "2026-11-17", dateLabel: "17.11.2026", month: "Ноя 2026", type: "Бег", distance: 3.02, timeSec: 1244, hr: 128, hrMax: 138, cadence: 150, cond: 0, splits: [419, 408, 410], note: "Утро" },
+      { date: "2026-11-18", dateLabel: "18.11.2026", month: "Ноя 2026", type: "Восстановительная", distance: 0.93, timeSec: 297, hr: 131, hrMax: 140, cadence: 169, cond: 0, splits: [297], note: "Вечер" },
+      { date: "2026-11-18", dateLabel: "18.11.2026", month: "Ноя 2026", type: "Бег", distance: 2.30, timeSec: 906, hr: 129, hrMax: 139, cadence: 149, cond: 0, splits: [384, 403], note: "Вечер" },
+      { date: "2026-11-19", dateLabel: "19.11.2026", month: "Ноя 2026", type: "Бег", distance: 6.01, timeSec: 2541, hr: 127, hrMax: 140, cadence: 149, cond: 0, splits: [435, 420, 418, 430, 425, 411], note: "Утро" },
+      { date: "2026-11-21", dateLabel: "21.11.2026", month: "Ноя 2026", type: "Бег", distance: 3.55, timeSec: 1412, hr: 124, hrMax: 134, cadence: 149, cond: 0, splits: [390, 399, 404], note: "День" },
+      { date: "2026-11-23", dateLabel: "23.11.2026", month: "Ноя 2026", type: "Бег", distance: 7.01, timeSec: 2967, hr: 128, hrMax: 138, cadence: 149, cond: 0, splits: [399, 420, 432, 432, 435, 424, 421], note: "Утро" },
+      { date: "2026-11-24", dateLabel: "24.11.2026", month: "Ноя 2026", type: "Бег", distance: 5.01, timeSec: 2398, hr: 125, hrMax: 144, cadence: 149, cond: 0, splits: [481, 475, 488, 490, 459], note: "Утро" },
+      { date: "2026-11-25", dateLabel: "25.11.2026", month: "Ноя 2026", type: "Длительная", distance: 10.01, timeSec: 4183, hr: 128, hrMax: 142, cadence: 149, cond: 0, splits: [431, 412, 405, 416, 400, 427, 423, 441, 404, 418], note: "Утро, 7 км по городу, 3 км по парку" },
+      { date: "2026-11-29", dateLabel: "29.11.2026", month: "Ноя 2026", type: "Бег", distance: 3.34, timeSec: 1524, hr: 126, hrMax: 150, cadence: 145, cond: 2, splits: [445, 464, 454], note: "Утро" },
+      { date: "2026-12-01", dateLabel: "01.12.2026", month: "Дек 2026", type: "Бег", distance: 4.57, timeSec: 1956, hr: 130, hrMax: 141, cadence: 149, cond: 2, splits: [384, 416, 443, 458], note: "Утро" },
+      { date: "2026-12-02", dateLabel: "02.12.2026", month: "Дек 2026", type: "Бег", distance: 4.35, timeSec: 2041, hr: 134, hrMax: 147, cadence: 144, cond: 2, splits: [438, 472, 498, 469], note: "Утро" },
+      { date: "2026-12-04", dateLabel: "04.12.2026", month: "Дек 2026", type: "Бег", distance: 3.45, timeSec: 1506, hr: 124, hrMax: 136, cadence: 150, cond: 0, splits: [413, 442, 449], note: "Утро" },
+      { date: "2026-12-04", dateLabel: "04.12.2026", month: "Дек 2026", type: "Бег", distance: 6.90, timeSec: 3035, hr: 130, hrMax: 148, cadence: 150, cond: 1, splits: [538, 524, 539, 487, 566], note: "Вечер (6 кр)" },
+      { date: "2026-12-05", dateLabel: "05.12.2026", month: "Дек 2026", type: "Бег", distance: 1.14, timeSec: 536, hr: 123, hrMax: 137, cadence: 142, cond: 1, splits: [466], note: "Утро" },
+      { date: "2026-12-06", dateLabel: "06.12.2026", month: "Дек 2026", type: "Бег", distance: 7.02, timeSec: 2800, hr: 129, hrMax: 140, cadence: 150, cond: 2, splits: [387, 396, 405, 399, 402, 400, 400], note: "Вечер" },
+      { date: "2026-12-08", dateLabel: "08.12.2026", month: "Дек 2026", type: "Бег", distance: 3.02, timeSec: 1177, hr: 129, hrMax: 143, cadence: 149, cond: 2, splits: [387, 397, 386], note: "Вечер" },
+      { date: "2026-12-08", dateLabel: "08.12.2026", month: "Дек 2026", type: "Бег", distance: 1.01, timeSec: 416, hr: 128, hrMax: 137, cadence: 150, cond: 2, splits: [411], note: "Вечер" },
+      { date: "2026-12-10", dateLabel: "10.12.2026", month: "Дек 2026", type: "Восстановительная", distance: 5.01, timeSec: 2274, hr: 121, hrMax: 138, cadence: 147, cond: 1, splits: [454, 457, 458, 455, 444], note: "Утро" },
+      { date: "2026-12-12", dateLabel: "12.12.2026", month: "Дек 2026", type: "Бег", distance: 6.01, timeSec: 2354, hr: 124, hrMax: 137, cadence: 150, cond: 1, splits: [393, 388, 392, 389, 395, 392], note: "День" },
+      { date: "2026-12-14", dateLabel: "14.12.2026", month: "Дек 2026", type: "Длительная", distance: 8.01, timeSec: 3369, hr: 121, hrMax: 129, cadence: 144, cond: 2, splits: [402, 406, 409, 420, 419, 433, 461, 413], note: "Вечер (гололёд, шипы)" },
+      { date: "2026-12-16", dateLabel: "16.12.2026", month: "Дек 2026", type: "Бег", distance: 3.01, timeSec: 1143, hr: 123, hrMax: 143, cadence: 150, cond: 2, splits: [373, 383, 381], note: "Вечер (снег, гололёд, шипы)" },
+      { date: "2026-12-17", dateLabel: "17.12.2026", month: "Дек 2026", type: "Восстановительная", distance: 3.44, timeSec: 1397, hr: 122, hrMax: 134, cadence: 145, cond: 2, splits: [412, 414, 402], note: "Вечер (снег, гололёд, шипы)" },
+      { date: "2026-12-19", dateLabel: "19.12.2026", month: "Дек 2026", type: "Восстановительная", distance: 6.01, timeSec: 2579, hr: 126, hrMax: 137, cadence: 148, cond: 1, splits: [400, 414, 418, 421, 457, 464], note: "Утро (шипы)" },
+      { date: "2026-12-22", dateLabel: "22.12.2026", month: "Дек 2026", type: "Восстановительная", distance: 5.01, timeSec: 2115, hr: 124, hrMax: 134, cadence: 144, cond: 2, splits: [429, 428, 422, 418, 413], note: "Вечер (гололёд)" }
+    ];
+
+    const MAX_SANDBOX_RUNS = 3;
+    const MONTH_SHORT = ['Янв','Фев','Мар','Апр','Май','Июн','Июл','Авг','Сен','Окт','Ноя','Дек'];
+
+    let mode = 'real';
+    let sandboxRuns = [];
+    let selectedMonth = 'Дек 2026';
+
+    function formatPace(sec) {
+      if (!isFinite(sec) || sec <= 0) return '0:00';
+      const r = Math.round(sec);
+      const m = Math.floor(r / 60);
+      const s = r % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatDuration(sec) {
+      if (!isFinite(sec) || sec <= 0) return '0:00';
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.round(sec % 60);
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatNum(v, d = 2) {
+      if (!isFinite(v)) return '0,00';
+      return v.toFixed(d).replace('.', ',');
+    }
+
+    function parseTimeStr(str) {
+      const p = str.trim().split(':');
+      if (p.length !== 2) return null;
+      const m = parseInt(p[0], 10);
+      const s = parseInt(p[1], 10);
+      if (isNaN(m) || isNaN(s) || s < 0 || s > 59 || m < 0) return null;
+      const total = m * 60 + s;
+      return total > 0 ? total : null;
+    }
+
+    function calcMetrics(r) {
+      const paceSec = r.timeSec / r.distance;
+      const speedKmh = r.distance / (r.timeSec / 3600);
+      const efBase = (speedKmh * 1000 / 60) / r.hr;
+      const bonus = r.cond === 1 ? 0.04 : r.cond === 2 ? 0.08 : 0;
+      const efNorm = efBase * (1 + bonus);
+      const validSplits = (r.splits || []).filter(v => isFinite(v) && v > 0);
+      const driftSec = validSplits.length >= 2 ? validSplits[validSplits.length - 1] - validSplits[0] : null;
+      return { paceSec, speedKmh, efBase, efNorm, driftSec };
+    }
+
+    function getSplitClass(sec, bestSec) {
+      if (sec === bestSec) return 'split-best';
+      if (sec < 390) return 'split-fast';
+      if (sec <= 450) return 'split-mid';
+      return 'split-slow';
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3400);
+    }
+
+    function renderSplitInputs() {
+      const count = parseInt(document.getElementById('inpSplitsCount').value, 10) || 0;
+      const grid = document.getElementById('splitInputsGrid');
+      if (count === 0) {
+        grid.innerHTML = '';
+        return;
+      }
+      const prevVals = {};
+      grid.querySelectorAll('input[data-km]').forEach(inp => {
+        prevVals[inp.dataset.km] = inp.value;
+      });
+      let html = '';
+      for (let km = 1; km <= count; km++) {
+        const val = prevVals[km] || '';
+        html += `
+          <div>
+            <label class="block text-[10px] font-mono font-bold text-[#475569] mb-1">${km} км</label>
+            <input type="text" data-km="${km}" value="${val}" placeholder="м:сс" class="split-inp w-full px-2.5 py-2 blue-input text-xs font-mono text-center" />
+          </div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function getActiveDataset() {
+      return mode === 'real' ? REAL_RUNS : sandboxRuns;
+    }
+
+    function getFilteredRuns() {
+      const src = getActiveDataset();
+      if (mode === 'sandbox' || selectedMonth === 'ALL') {
+        return [...src].sort((a, b) => a.date.localeCompare(b.date));
+      }
+      return src.filter(r => r.month === selectedMonth).sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function renderSandboxSlots() {
+      const grid = document.getElementById('sandboxSlotsGrid');
+      if (!grid) return;
+      let html = '';
+      for (let i = 0; i < MAX_SANDBOX_RUNS; i++) {
+        const r = sandboxRuns[i];
+        if (r) {
+          const m = calcMetrics(r);
+          const condTxt = r.cond === 1 ? 'снег/мороз' : r.cond === 2 ? 'гололёд/ветер' : 'сухо';
+          html += `
+            <div class="tilt-card rounded-md bg-white border-2 border-[#0A268E] p-3.5 flex flex-col justify-between gap-2 fade-in">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-[10px] font-mono uppercase tracking-wider text-[#0A268E] font-bold">Тренировка ${i + 1} · ${r.dateLabel}</div>
+                  <div class="text-sm font-bold text-[#0B1226] mt-0.5">${r.type} · ${formatNum(r.distance, 2)} км</div>
+                </div>
+                <button type="button" onclick="removeSandboxRun(${i})" title="Удалить эту тренировку" class="w-7 h-7 rounded bg-red-50 hover:bg-red-100 border border-red-300 text-red-700 text-xs font-bold flex items-center justify-center shrink-0 transition">×</button>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[#E2E8F0] text-[11px] font-mono">
+                <div><span class="block text-[#64748B] text-[10px]">Темп</span><span class="text-emerald-700 font-bold">${formatPace(m.paceSec)}</span></div>
+                <div><span class="block text-[#64748B] text-[10px]">Пульс</span><span class="text-rose-700 font-bold">${r.hr}</span></div>
+                <div><span class="block text-[#64748B] text-[10px]">EF норм.</span><span class="text-[#0A268E] font-bold">${formatNum(m.efNorm, 2)}</span></div>
+              </div>
+              <div class="text-[10px] text-[#475569]">Время: ${formatDuration(r.timeSec)} · ${condTxt} · сплитов: ${(r.splits || []).filter(v => v > 0).length}</div>
+            </div>`;
+        } else {
+          html += `
+            <div class="rounded-md border-2 border-dashed border-[#94A3B8] bg-[#F4F6FA]/75 p-3.5 flex flex-col justify-center items-center text-center min-h-[104px]">
+              <div class="text-[11px] font-mono uppercase tracking-wider text-[#0A268E] font-bold">Тренировка ${i + 1}</div>
+              <div class="text-xs text-[#64748B] mt-1">Пусто — заполните синие поля ниже</div>
+            </div>`;
+        }
+      }
+      grid.innerHTML = html;
+      bindCardTiltEffect();
+    }
+
+    function removeSandboxRun(idx) {
+      sandboxRuns.splice(idx, 1);
+      renderAll();
+      showToast('Тренировка удалена — показатели пересчитаны');
+    }
+
+    function resetSandboxFormFields(lastDate) {
+      document.getElementById('inpDist').value = '';
+      document.getElementById('inpTime').value = '';
+      document.getElementById('inpHr').value = '';
+      document.getElementById('inpCond').value = '0';
+      document.querySelectorAll('#splitInputsGrid input[data-km]').forEach(inp => {
+        inp.value = '';
+      });
+      if (lastDate) {
+        const dt = new Date(lastDate + 'T12:00:00');
+        if (!isNaN(dt.getTime())) {
+          dt.setDate(dt.getDate() + 1);
+          const y = dt.getFullYear();
+          const m = String(dt.getMonth() + 1).padStart(2, '0');
+          const d = String(dt.getDate()).padStart(2, '0');
+          document.getElementById('inpDate').value = `${y}-${m}-${d}`;
+        }
+      }
+    }
+
+    function updateSandboxUI() {
+      const count = sandboxRuns.length;
+      const badge = document.getElementById('sandboxLimitBadge');
+      const btn = document.getElementById('addRunBtn');
+      const hint = document.getElementById('sandboxHint');
+
+      renderSandboxSlots();
+      badge.textContent = `${count} / ${MAX_SANDBOX_RUNS} тренировок`;
+      if (count >= MAX_SANDBOX_RUNS) {
+        btn.disabled = true;
+        btn.textContent = 'Лимит 3 тренировки';
+        hint.textContent = 'Добавлены все 3 тестовые тренировки. Нажмите «Очистить», чтобы ввести другие данные, или перейдите к полной Excel-версии в Telegram.';
+        hint.classList.add('text-amber-700', 'font-semibold');
+        hint.classList.remove('text-[#475569]');
+      } else {
+        btn.disabled = false;
+        btn.textContent = '+ Добавить тренировку →';
+        hint.textContent = `В демо можно добавить до ${MAX_SANDBOX_RUNS} тренировок (осталось: ${MAX_SANDBOX_RUNS - count}). Показатели и сплиты строятся строго по введённым вами цифрам.`;
+        hint.classList.remove('text-amber-700', 'font-semibold');
+        hint.classList.add('text-[#475569]');
+      }
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      const btnReal = document.getElementById('modeRealBtn');
+      const btnSand = document.getElementById('modeSandboxBtn');
+      const sandPanel = document.getElementById('sandboxPanel');
+      const monthGroup = document.getElementById('monthFilterGroup');
+
+      if (mode === 'real') {
+        btnReal.classList.add('mode-btn-active');
+        btnSand.classList.remove('mode-btn-active');
+        sandPanel.classList.add('hidden');
+        monthGroup.classList.remove('hidden');
+        document.getElementById('periodSubtitle').textContent = 'Реальный дневник · 31 пробежка (Ноябрь–Декабрь 2026)';
+      } else {
+        btnSand.classList.add('mode-btn-active');
+        btnReal.classList.remove('mode-btn-active');
+        sandPanel.classList.remove('hidden');
+        monthGroup.classList.add('hidden');
+        updateSandboxUI();
+      }
+      renderAll();
+    }
+
+    function selectMonth(month) {
+      selectedMonth = month;
+      document.querySelectorAll('.month-btn').forEach(b => {
+        if (b.dataset.month === month) b.classList.add('month-btn-active');
+        else b.classList.remove('month-btn-active');
+      });
+      renderAll();
+    }
+
+    function renderPaceLineSvg(enriched) {
+      const wrap = document.getElementById('paceChartWrap');
+      if (!enriched.length) {
+        wrap.innerHTML = '<div class="h-56 flex items-center justify-center text-sm text-[#64748B]">Введите свою тренировку выше — здесь появится график темпа</div>';
+        return;
+      }
+      const W = Math.max(520, enriched.length * 42);
+      const H = 230;
+      const padL = 48, padR = 20, padT = 24, padB = 38;
+      const paces = enriched.map(r => r.metrics.paceSec);
+      const minP = Math.floor((Math.min(...paces) - 15) / 15) * 15;
+      const maxP = Math.ceil((Math.max(...paces) + 15) / 15) * 15;
+      const range = Math.max(30, maxP - minP);
+
+      const xPos = i => enriched.length === 1
+        ? (W - padL - padR) / 2 + padL
+        : padL + (i / (enriched.length - 1)) * (W - padL - padR);
+      const yPos = p => padT + ((p - minP) / range) * (H - padT - padB);
+
+      let grid = '';
+      for (let k = 0; k <= 4; k++) {
+        const val = minP + (range * k) / 4;
+        const y = yPos(val);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(10,38,142,0.12)" stroke-dasharray="3 3"/>`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#475569" font-size="10" font-family="JetBrains Mono, monospace">${formatPace(val)}</text>`;
+      }
+
+      const pts = enriched.map((r, i) => `${xPos(i).toFixed(1)},${yPos(r.metrics.paceSec).toFixed(1)}`).join(' ');
+      const area = `${padL},${H - padB} ${pts} ${xPos(enriched.length - 1).toFixed(1)},${H - padB}`;
+
+      let dots = '';
+      enriched.forEach((r, i) => {
+        const x = xPos(i);
+        const y = yPos(r.metrics.paceSec);
+        dots += `
+          <g>
+            <circle cx="${x}" cy="${y}" r="5" fill="#C8F900" stroke="#0A268E" stroke-width="2.2">
+              <title>${r.dateLabel} (${r.distance} км) — ${formatPace(r.metrics.paceSec)} мин/км, ЧСС ${r.hr}</title>
+            </circle>
+            <text x="${x}" y="${H - 14}" text-anchor="middle" fill="#475569" font-size="9.5" font-family="JetBrains Mono, monospace">${r.dateLabel.slice(0, 5)}</text>
+          </g>`;
+      });
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-56 block" role="img" aria-label="График среднего темпа">
+          <defs>
+            <linearGradient id="paceFillLight" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0A268E" stop-opacity="0.24"/>
+              <stop offset="100%" stop-color="#0A268E" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          ${grid}
+          ${enriched.length > 1 ? `<polygon points="${area}" fill="url(#paceFillLight)"/>` : ''}
+          ${enriched.length > 1 ? `<polyline points="${pts}" fill="none" stroke="#0A268E" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+          ${dots}
+        </svg>`;
+    }
+
+    function renderSplitsBarSvg(enriched) {
+      const wrap = document.getElementById('splitsChartWrap');
+      if (!enriched.length) {
+        wrap.innerHTML = '<div class="h-56 flex items-center justify-center text-sm text-[#64748B]">Введите свою тренировку выше — здесь появится профиль по километрам</div>';
+        return;
+      }
+      const maxKm = Math.max(0, ...enriched.map(r => (r.splits || []).length));
+      if (maxKm === 0) {
+        wrap.innerHTML = '<div class="h-56 flex items-center justify-center text-center px-4 text-sm text-[#475569]">Сплиты не указаны. Выберите число километров в форме выше и введите темп каждого км, чтобы увидеть профиль.</div>';
+        return;
+      }
+      const avgs = [];
+      for (let i = 0; i < maxKm; i++) {
+        const vals = enriched.map(r => (r.splits || [])[i]).filter(v => isFinite(v) && v > 0);
+        if (vals.length) avgs.push({ km: i + 1, sec: vals.reduce((a, b) => a + b, 0) / vals.length, n: vals.length });
+      }
+      if (!avgs.length) {
+        wrap.innerHTML = '<div class="h-56 flex items-center justify-center text-center px-4 text-sm text-[#475569]">Сплиты не указаны.</div>';
+        return;
+      }
+
+      const W = Math.max(480, avgs.length * 58);
+      const H = 230;
+      const padL = 48, padR = 16, padT = 24, padB = 38;
+      const minP = Math.floor((Math.min(...avgs.map(a => a.sec)) - 20) / 15) * 15;
+      const maxP = Math.ceil((Math.max(...avgs.map(a => a.sec)) + 15) / 15) * 15;
+      const range = Math.max(30, maxP - minP);
+
+      const bestAvg = Math.min(...avgs.map(a => a.sec));
+      let grid = '';
+      for (let k = 0; k <= 4; k++) {
+        const val = minP + (range * k) / 4;
+        const y = H - padB - ((val - minP) / range) * (H - padT - padB);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(10,38,142,0.12)" stroke-dasharray="3 3"/>`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#475569" font-size="10" font-family="JetBrains Mono, monospace">${formatPace(val)}</text>`;
+      }
+
+      const slotW = (W - padL - padR) / avgs.length;
+      const barW = Math.min(36, slotW * 0.62);
+      let bars = '';
+      avgs.forEach((a, idx) => {
+        const cx = padL + slotW * idx + slotW / 2;
+        const h = Math.max(12, ((a.sec - minP) / range) * (H - padT - padB));
+        const y = H - padB - h;
+        const isBest = Math.abs(a.sec - bestAvg) < 0.01;
+        const fill = isBest ? '#C8F900' : '#0A268E';
+        const stroke = isBest ? 'stroke="#0A268E" stroke-width="1.5"' : '';
+        bars += `
+          <g>
+            <rect x="${cx - barW / 2}" y="${y}" width="${barW}" height="${h}" rx="4" fill="${fill}" ${stroke} opacity="${isBest ? 1 : 0.9}">
+              <title>${a.km} км: ср. темп ${formatPace(a.sec)} мин/км (по ${a.n} проб.)</title>
+            </rect>
+            <text x="${cx}" y="${y - 6}" text-anchor="middle" fill="#0B1226" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">${formatPace(a.sec)}</text>
+            <text x="${cx}" y="${H - 14}" text-anchor="middle" fill="#475569" font-size="10" font-family="JetBrains Mono, monospace">${a.km} км</text>
+          </g>`;
+      });
+
+      wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-56 block" role="img" aria-label="Профиль темпа по километрам">${grid}${bars}</svg>`;
+    }
+
+    function renderAll() {
+      const filtered = getFilteredRuns();
+      document.getElementById('allCountBadge').textContent = getActiveDataset().length;
+      document.getElementById('kpiPeriodLabel').textContent = mode === 'sandbox' ? 'ваши данные' : (selectedMonth === 'ALL' ? 'Ноя–Дек 2026' : selectedMonth);
+      if (mode === 'sandbox') {
+        document.getElementById('periodSubtitle').textContent = `Личный тест · ${sandboxRuns.length} из ${MAX_SANDBOX_RUNS} тренировок`;
+        updateSandboxUI();
+      }
+
+      if (!filtered.length) {
+        document.getElementById('kpiRuns').textContent = '0';
+        document.getElementById('kpiDistance').textContent = '0,00';
+        document.getElementById('kpiPace').textContent = '0:00';
+        document.getElementById('kpiSpeed').textContent = '0,00';
+        document.getElementById('kpiHr').textContent = '0';
+        document.getElementById('kpiEf').textContent = '0,00';
+        document.getElementById('matrixTable').innerHTML = '<tr><td class="p-8 text-[#64748B] text-sm">Введите свою первую тренировку выше — здесь появятся сплиты и расчёты.</td></tr>';
+        document.getElementById('journalTableBody').innerHTML = '<tr><td colspan="11" class="p-8 text-center text-[#64748B] text-sm">Журнал пока пуст. Заполните синие поля выше и нажмите «+ Добавить тренировку».</td></tr>';
+        document.getElementById('journalCountBadge').textContent = '0 зап.';
+        renderPaceLineSvg([]);
+        renderSplitsBarSvg([]);
+        return;
+      }
+
+      let totalDist = 0, totalTime = 0, sumHr = 0, sumEfNorm = 0;
+      let bestSplit = Infinity, bestAvgPace = Infinity, maxKm = 0;
+
+      const enriched = filtered.map(r => {
+        const m = calcMetrics(r);
+        totalDist += r.distance;
+        totalTime += r.timeSec;
+        sumHr += r.hr;
+        sumEfNorm += m.efNorm;
+        if (m.paceSec < bestAvgPace) bestAvgPace = m.paceSec;
+        const rs = r.splits || [];
+        if (rs.length > maxKm) maxKm = rs.length;
+        rs.forEach(s => { if (isFinite(s) && s > 0 && s < bestSplit) bestSplit = s; });
+        return { ...r, metrics: m };
+      });
+
+      document.getElementById('kpiRuns').textContent = enriched.length;
+      document.getElementById('kpiDistance').textContent = formatNum(totalDist, 2);
+      document.getElementById('kpiPace').textContent = formatPace(totalTime / totalDist);
+      document.getElementById('kpiSpeed').textContent = formatNum(totalDist / (totalTime / 3600), 2);
+      document.getElementById('kpiHr').textContent = Math.round(sumHr / enriched.length);
+      document.getElementById('kpiEf').textContent = formatNum(sumEfNorm / enriched.length, 2);
+
+      const kmLimitVal = document.getElementById('matrixKmLimit').value;
+      const showKm = kmLimitVal === 'ALL' ? maxKm : Math.min(maxKm, parseInt(kmLimitVal, 10));
+
+      let html = '<thead class="bg-[#F4F6FA] text-[#0B1226] text-xs font-mono border-b border-[#D8E1EE]"><tr>';
+      html += '<th class="px-4 py-3 text-left sticky left-0 z-10 bg-[#F4F6FA] border-r border-[#D8E1EE] min-w-[165px] font-bold">Км / Показатель</th>';
+      enriched.forEach(r => {
+        html += `<th class="px-3 py-3 whitespace-nowrap font-bold">${r.dateLabel.slice(0,5)}<div class="text-[10px] font-normal text-[#475569] mt-0.5">${formatNum(r.distance, 1)} км</div></th>`;
+      });
+      html += '</tr></thead><tbody class="divide-y divide-[#E2E8F0]">';
+
+      if (showKm === 0) {
+        html += `<tr><td colspan="${enriched.length + 1}" class="px-4 py-4 text-[#475569] text-xs">Сплиты по километрам не вводились — ниже показаны автоматические итоги.</td></tr>`;
+      } else {
+        for (let km = 1; km <= showKm; km++) {
+          html += '<tr>';
+          html += `<td class="px-4 py-2 text-left font-bold text-[#0B1226] sticky left-0 z-10 bg-[#F8FAFC] border-r border-[#D8E1EE]">${km} км</td>`;
+          enriched.forEach(r => {
+            const sec = (r.splits || [])[km - 1];
+            if (isFinite(sec) && sec > 0) {
+              const cls = getSplitClass(sec, bestSplit);
+              const star = sec === bestSplit ? '★ ' : '';
+              html += `<td class="px-3 py-2 font-mono text-xs ${cls}">${star}${formatPace(sec)}</td>`;
+            } else {
+              html += '<td class="px-3 py-2 text-[#CBD5E1]">—</td>';
+            }
+          });
+          html += '</tr>';
+        }
+      }
+
+      const summary = [
+        { label: 'Ср. темп', fn: r => {
+          const isB = Math.abs(r.metrics.paceSec - bestAvgPace) < 0.01;
+          return { cls: isB ? 'split-best font-mono' : 'font-mono font-bold text-[#0B1226] bg-[#F4F6FA]', txt: (isB ? '★ ' : '') + formatPace(r.metrics.paceSec) };
+        }},
+        { label: 'Пульс', fn: r => ({ cls: 'font-mono text-rose-700 font-bold', txt: r.hr }) },
+        { label: 'Дрейф (финиш−старт)', fn: r => {
+          const d = r.metrics.driftSec;
+          if (d === null) return { cls: 'font-mono text-xs text-[#94A3B8]', txt: '—' };
+          return { cls: `font-mono text-xs font-bold ${d <= 0 ? 'text-emerald-700' : 'text-amber-700'}`, txt: `${d > 0 ? '+' : ''}${d} с` };
+        }},
+        { label: 'EF (норм.)', fn: r => ({ cls: 'font-mono font-bold text-[#0A268E]', txt: formatNum(r.metrics.efNorm, 2) }) }
+      ];
+      summary.forEach((row, i) => {
+        html += `<tr class="${i === 0 ? 'border-t-2 border-[#0A268E]/30' : ''}">`;
+        html += `<td class="px-4 py-2 text-left font-bold text-[#0B1226] sticky left-0 z-10 bg-[#F8FAFC] border-r border-[#D8E1EE] text-xs">${row.label}</td>`;
+        enriched.forEach(r => {
+          const c = row.fn(r);
+          html += `<td class="px-3 py-2 text-xs ${c.cls}">${c.txt}</td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody>';
+      document.getElementById('matrixTable').innerHTML = html;
+
+      document.getElementById('journalCountBadge').textContent = `${enriched.length} зап.`;
+      document.getElementById('journalTableBody').innerHTML = enriched.map(r => {
+        const condTxt = r.cond === 1 ? '1 (+4%)' : r.cond === 2 ? '2 (+8%)' : '0';
+        return `
+          <tr class="hover:bg-[#F4F6FA] transition">
+            <td class="px-4 py-2.5 font-mono text-xs font-bold text-[#0B1226] whitespace-nowrap">${r.dateLabel}</td>
+            <td class="px-3 py-2.5"><span class="px-2 py-0.5 rounded bg-[#E6ECF5] text-[#0A268E] text-[11px] font-bold whitespace-nowrap">${r.type}</span></td>
+            <td class="px-3 py-2.5 text-right font-mono font-bold text-[#0A268E]">${formatNum(r.distance, 2)}</td>
+            <td class="px-3 py-2.5 text-center font-mono text-[#0B1226]">${formatDuration(r.timeSec)}</td>
+            <td class="px-3 py-2.5 text-center font-mono font-bold text-emerald-700">${formatPace(r.metrics.paceSec)}</td>
+            <td class="px-3 py-2.5 text-center font-mono text-rose-700 font-bold">${r.hr}</td>
+            <td class="px-3 py-2.5 text-center font-mono text-[#475569]">${r.cadence || '—'}</td>
+            <td class="px-3 py-2.5 text-center font-mono text-xs text-[#475569]">${condTxt}</td>
+            <td class="px-3 py-2.5 text-right font-mono text-[#475569]">${formatNum(r.metrics.efBase, 2)}</td>
+            <td class="px-3 py-2.5 text-right font-mono font-bold text-[#0A268E]">${formatNum(r.metrics.efNorm, 2)}</td>
+            <td class="px-4 py-2.5 text-xs text-[#475569] max-w-[210px] truncate" title="${r.note}">${r.note || '—'}</td>
+          </tr>`;
+      }).join('');
+
+      renderPaceLineSvg(enriched);
+      renderSplitsBarSvg(enriched);
+    }
+
+    function handleAddRun(e) {
+      e.preventDefault();
+      if (sandboxRuns.length >= MAX_SANDBOX_RUNS) {
+        showToast('В демо можно добавить не более 3 тренировок. Нажмите «Очистить», чтобы ввести другие.');
+        return;
+      }
+
+      const dateVal = document.getElementById('inpDate').value;
+      const typeVal = document.getElementById('inpType').value;
+      const distVal = parseFloat(document.getElementById('inpDist').value);
+      const timeSec = parseTimeStr(document.getElementById('inpTime').value);
+      const hrVal = parseInt(document.getElementById('inpHr').value, 10);
+      const condVal = parseInt(document.getElementById('inpCond').value, 10);
+
+      if (!dateVal || !isFinite(distVal) || distVal <= 0 || !timeSec || !isFinite(hrVal)) {
+        showToast('Проверьте поля (время в формате мм:сс, например 32:30)');
+        return;
+      }
+
+      const splits = [];
+      let badSplit = false;
+      document.querySelectorAll('#splitInputsGrid input[data-km]').forEach(inp => {
+        const raw = inp.value.trim();
+        if (!raw) {
+          splits.push(null);
+          return;
+        }
+        const sec = parseTimeStr(raw);
+        if (sec === null) {
+          badSplit = true;
+        } else {
+          splits.push(sec);
+        }
+      });
+
+      if (badSplit) {
+        showToast('Проверьте формат сплитов — вводите как м:сс (например, 6:15)');
+        return;
+      }
+
+      while (splits.length && splits[splits.length - 1] === null) {
+        splits.pop();
+      }
+
+      const [yyyy, mm, dd] = dateVal.split('-');
+      sandboxRuns.push({
+        date: dateVal,
+        dateLabel: `${dd}.${mm}.${yyyy}`,
+        month: `${MONTH_SHORT[parseInt(mm, 10) - 1]} ${yyyy}`,
+        type: typeVal,
+        distance: distVal,
+        timeSec,
+        hr: hrVal,
+        hrMax: hrVal + 14,
+        cadence: null,
+        cond: condVal,
+        splits,
+        note: splits.some(v => v > 0) ? 'Ваша тренировка (со сплитами)' : 'Ваша тренировка (без сплитов)'
+      });
+
+      resetSandboxFormFields(dateVal);
+      renderAll();
+      showToast(`Тренировка ${dd}.${mm}.${yyyy} добавлена (${sandboxRuns.length} из ${MAX_SANDBOX_RUNS}). Поля очищены для следующей.`);
+    }
+
+    function clearSandbox() {
+      sandboxRuns = [];
+      resetSandboxFormFields(null);
+      renderAll();
+      showToast('Данные и поля очищены — можно ввести до 3 новых тренировок');
+    }
+
+    function bindCardTiltEffect() {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (reduced || !canHover) return;
+
+      document.querySelectorAll('.tilt-card:not([data-tilt-bound])').forEach(card => {
+        card.setAttribute('data-tilt-bound', 'true');
+        card.addEventListener('mouseenter', () => {
+          card.style.transition = 'transform 0.1s ease-out, border-color 0.25s ease, box-shadow 0.25s ease';
+        });
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          const rotY = (x * 5.5).toFixed(2);
+          const rotX = (-y * 3.8).toFixed(2);
+          card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-3px)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease';
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    renderSplitInputs();
+    renderAll();
+    bindCardTiltEffect();
+
+    // Живая фоновая анимация (как в sport-fa-v3.html)
+    (function initBgNetworkLight() {
+      const canvas = document.getElementById('bg-network-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let width = 0, height = 0, nodes = [];
+      const mouse = { x: -1000, y: -1000 };
+
+      function initNodes() {
+        const count = Math.min(56, Math.floor((width * height) / 22000));
+        nodes = [];
+        for (let i = 0; i < count; i++) {
+          nodes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.42,
+            vy: (Math.random() - 0.5) * 0.42,
+            r: Math.random() * 2.0 + 1.4,
+            isLime: i % 5 === 0
+          });
+        }
+      }
+
+      function resizeCanvas() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+        initNodes();
+      }
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }, { passive: true });
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      function drawFrame(time = 0) {
+        ctx.clearRect(0, 0, width, height);
+
+        ctx.save();
+        ctx.beginPath();
+        const startX = width * 0.48;
+        const baseY = height * 0.78;
+        const steps = 6;
+        for (let s = 0; s <= steps; s++) {
+          const px = startX + (width * 0.48) * (s / steps);
+          const wave = Math.sin(time * 0.0012 + s * 1.2) * 10;
+          const py = baseY - (s * s * 8) + wave;
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = 'rgba(10, 38, 142, 0.14)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        for (let i = 0; i < nodes.length; i++) {
+          const n = nodes[i];
+          if (!prefersReducedMotion) {
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 0 || n.x > width) n.vx *= -1;
+            if (n.y < 0 || n.y > height) n.vy *= -1;
+          }
+
+          const distMouse = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+          if (distMouse < 180) {
+            ctx.beginPath();
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(mouse.x, mouse.y);
+            ctx.strokeStyle = `rgba(10, 38, 142, ${(1 - distMouse / 180) * 0.32})`;
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+          }
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const m = nodes[j];
+            const dist = Math.hypot(n.x - m.x, n.y - m.y);
+            if (dist < 150) {
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y);
+              ctx.lineTo(m.x, m.y);
+              ctx.strokeStyle = `rgba(10, 38, 142, ${(1 - dist / 150) * 0.16})`;
+              ctx.lineWidth = 0.95;
+              ctx.stroke();
+            }
+          }
+
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = n.isLime ? 'rgba(132, 204, 22, 0.85)' : 'rgba(10, 38, 142, 0.45)';
+          ctx.fill();
+        }
+
+        if (!prefersReducedMotion) {
+          requestAnimationFrame(drawFrame);
+        }
+      }
+
+      drawFrame();
+    })();
+  </script>
+</body>
+</html>
